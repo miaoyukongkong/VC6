@@ -3,118 +3,86 @@
 using namespace std;
 
 //基类
-class CStudent
+class BaseClass1
 {
-private:
-	string name;
-	string id;
-	//性别，F代表女生，M代表男生
-	char gender;
-	int age;
 public:
-	void PrintInfo();
-	void SetInfo(const string &,const string &,int,char);
-	void SetName(string);
-	string GetName();
-	void SetId(string);
-	string GetId();
+	int v1,v2;
+	BaseClass1();
+	BaseClass1(int,int);
+	~BaseClass1();
 };
-void CStudent::PrintInfo()
+BaseClass1::BaseClass1()
 {
-	cout<<"姓名:\t"<<name<<endl;
-	cout<<"学号:\t"<<id<<endl;
-	cout<<"年龄:\t"<<age<<endl;
-	cout<<"性别:\t"<<gender<<endl;
+	cout<<"BaseClass1无参构造函数"<<endl;
 }
-void CStudent::SetInfo(const string & name_,const string & id_,int age_,char gender_)
+BaseClass1::BaseClass1(int m,int n):v1(m),v2(n)
 {
-	name=name_;
-	id=id_;
-	age=age_;
-	gender=gender_;
+	cout<<"BaseClass1带2个参数构造函数"<<endl;
 }
-void CStudent::SetName(string name)
+BaseClass1::~BaseClass1()
 {
-	this->name=name;
-}
-string CStudent::GetName()
-{
-	return name;
-}
-void CStudent::SetId(string id)
-{
-	this->id=id;
-}
-string CStudent::GetId()
-{
-	return id;
+	cout<<"BaseClass1析构函数"<<endl;
 }
 
-//本科生类，继承类CStudent
-class CUndergraduateStudent:public CStudent
+//基类
+class BaseClass2
 {
-private:
-	//学生所属院系
-	string department;
 public:
-	void PrintInfo();
-	void SetInfo(const string &,const string &,int,char,const string &);
+	int v1,v4;
+	BaseClass2();
+	BaseClass2(int,int);
+	~BaseClass2();
 };
-void CUndergraduateStudent::PrintInfo()
+BaseClass2::BaseClass2()
 {
-	//调用基类的公共成员函数
-	CStudent::PrintInfo();
-	cout<<"院系:\t"<<department<<endl<<endl;
+	cout<<"BaseClass2无参构造函数"<<endl;
 }
-void CUndergraduateStudent::SetInfo(const string & name_,const string & id_,int age_,char gender_,const string & department_)
+BaseClass2::BaseClass2(int m,int n):v1(m),v4(n)
 {
-	CStudent::SetInfo(name_,id_,age_,gender_);
-	department=department_;
+	cout<<"BaseClass2带2个参数构造函数"<<endl;
+}
+BaseClass2::~BaseClass2()
+{
+	cout<<"BaseClass2析构函数"<<endl;
 }
 
-//研究生类
-class CGraduatedStudent:public CStudent
+//多重继承，两个基类
+class DerivedClass: public BaseClass1,public BaseClass2
 {
-private:
-	string department;
-	string advisor;
 public:
-	void PrintInfo();
-	void SetInfo(const string &,const string &,int,char,const string &,const string &);
+	int v3;
+	DerivedClass();
+	DerivedClass(int);
+	DerivedClass(int,int,int,int);
+	~DerivedClass();
 };
-void CGraduatedStudent::PrintInfo()
+DerivedClass::DerivedClass()
 {
-	CStudent::PrintInfo();
-	cout<<"院系:\t"<<department<<endl;
-	cout<<"导师:\t"<<advisor<<endl<<endl;
+	cout<<"DerivedClass无参构造函数"<<endl;
 }
-void CGraduatedStudent::SetInfo(const string & name_,const string & id_,int age_,char gender_,const string & department_,const string & advisor_)
+DerivedClass::DerivedClass(int k):v3(k)
 {
-	CStudent::SetInfo(name_,id_,age_,gender_);
-	department=department_;
-	advisor=advisor_;
+	cout<<"DerivedClass带1个参数构造函数"<<endl;
+}
+DerivedClass::DerivedClass(int m,int n,int k,int t):BaseClass1(m,n),BaseClass2(m,t),v3(k)
+{
+	cout<<"DerivedClass带4个参数构造函数"<<endl;
+}
+DerivedClass::~DerivedClass()
+{
+	cout<<"DerivedClass析构函数"<<endl;
 }
 
 int main()
 {
-	//程序5-6，类之间的访问示例
-	CStudent s1;
-	CUndergraduateStudent s2;
-	CGraduatedStudent s3;
-	s2.SetInfo("小张","2018-6-2-4",19,'M',"数学系");
-	s3.SetInfo("小李","M2017-9",23,'F',"计算机学院","孟教授");
-	s2.PrintInfo();
-	s3.PrintInfo();
-
-	//错误，不能直接访问基类的私有成员变量
-	//cout<<s2.name<<endl;
-	//错误，name是基类中的私有成员变量
-	//s2.name="张三";
-	cout<<s2.GetName()<<endl;
-	s2.SetName("张三");
-	s2.PrintInfo();
-	cout<<s2.GetName()<<","<<s2.GetId()<<endl;
-	s2.CStudent::PrintInfo();
+	//程序5-11，多重继承
+	cout<<"带参数对象的创建"<<endl;
+	DerivedClass derivedCla1(1000,2000,3000,4000);
+	cout<<"v1="<<derivedCla1.BaseClass1::v1<<endl;
+	cout<<"v2="<<derivedCla1.v2<<endl;
+	cout<<"v1="<<derivedCla1.BaseClass2::v1<<endl;
+	cout<<"v4="<<derivedCla1.v4<<endl;
+	cout<<"v2="<<derivedCla1.v3<<endl;
 
 	return 0;
 }
