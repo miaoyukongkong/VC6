@@ -2,123 +2,57 @@
 #include <string>
 using namespace std;
 
-//基类
-class BaseClass1
+class CBase
 {
 protected:
-	int v1,v2;
+	int n;
 public:
-	BaseClass1():v1(0),v2(0)
+	CBase(int i):n(i){}
+	void Print()
 	{
-		cout<<"BaseClass1 无参构造函数"<<endl;
+		cout<<"CBase:n="<<n<<endl;
 	}
-	BaseClass1(int m,int n)
-	{
-		v1=m;
-		v2=n;
-		cout<<"BaseClass1 带2个参数构造函数"<<endl;
-	}
-	~BaseClass1()
-	{
-		cout<<"BaseClass1 析构函数"<<endl;
-	}
-	void SetValue(int m,int n)
-	{
-		v1=m;
-		v2=n;
-	}
-	void PrintValue()
-	{
-		cout<<"v1="<<v1<<"\tv2="<<v2;
-	}
-};
-
-class BaseClass2
-{
-protected:
-	int v1,v4;
-public:
-	BaseClass2():v1(1),v4(1)
-	{
-		cout<<"BaseClass2 无参构造函数"<<endl;
-	}
-	BaseClass2(int m,int n)
-	{
-		v1=m;
-		v4=n;
-		cout<<"BaseClass2 带2个参数构造函数"<<endl;
-	}
-	~BaseClass2()
-	{
-		cout<<"BaseClass2 析构函数"<<endl;
-	}
-	void SetValue(int m,int n)
-	{
-		v1=m;
-		v4=n;
-	}
-	void PrintValue()
-	{
-		cout<<"v1="<<v1<<"\tv4="<<v4;
-	}
-};
-
-class DerivedClass:public BaseClass1,public BaseClass2
+};	
+class CDerived:public CBase
 {
 public:
-	int v3;
-public:
-	DerivedClass():BaseClass1(0,0),BaseClass2(0,0),v3(0)
+	int v;
+	CDerived(int i):CBase(i),v(2*i){}
+	void Func(){};
+	void Print()
 	{
-		cout<<"DerivedClass 无参构造函数"<<endl;
-	}
-	DerivedClass(int k)
-	{
-		v3=k;
-		cout<<"DerivedClass 带1个参数构造函数"<<endl;
-	}
-	DerivedClass(int m,int n,int k,int t):BaseClass1(m,n),BaseClass2(m,t),v3(k)
-	{
-		cout<<"DerivedClass 带4个参数构造函数"<<endl;
-	}
-	~DerivedClass()
-	{
-		cout<<"DerivedClass 析构函数"<<endl;
-	}
-	void SetValue(int m,int n,int k, int h)
-	{
-		BaseClass1::SetValue(m,n);
-		BaseClass2::SetValue(2*m,h);
-		v3=k;
-	}
-	void SetValue(int m,int n,int k)
-	{
-		BaseClass1::SetValue(m,n);
-		BaseClass2::SetValue(2*m,2*n);
-		v3=k;
-	}
-	void SetValue(int m,int n)
-	{
-		BaseClass1::SetValue(m,n);
-		BaseClass2::SetValue(-1,-1);
-		v3=-1;
-	}
-	void PrintValue()
-	{
-		BaseClass1::PrintValue();
-		cout<<"\tv3="<<v3<<endl;
-		BaseClass2::PrintValue();
-		cout<<endl;
+		cout<<"CDerived:n="<<n<<endl;
+		cout<<"CDerived:v="<<v<<endl;
 	}
 };
-
 
 int main()
 {
-	//程序5-19，多重继承
-	cout<<"带参数对象的创建"<<endl;
-	DerivedClass derivedCla1(1000,2000,3000,4000);
-	derivedCla1.PrintValue();
+	//程序5-23，基类指针与派生类指针
+	CDerived objDerived(3);
+	CBase objBase(5);
+	//使用基类指针指向派生类对象
+	CBase *pBase=&objBase;
+
+	CDerived *pDerived;
+	pDerived=&objDerived;
+	cout<<"使用派生类指针调用函数"<<endl;
+	//调用的是派生类中的函数
+	pDerived->Print();
+	//派生类指针赋值给基类指针，正确
+	//pBase=pDerived;
+	cout<<"使用基类指针调用函数"<<endl;
+	//调用的是基类中的函数
+	pBase->Print();
+	//错误，通过基类指针不能调用派生类函数
+	//pBase->Func();
+	//错误，基类指针不能直接赋值给派生类指针
+	//pDerived=pBase;
+	//需要通过强制类型转换，才能把基类指针赋值给派生类指针
+	pDerived=(CDerived *)pBase;
+	cout<<"使用派生类指针调用函数"<<endl;
+	//调用派生类中的函数
+	pDerived->Print();
 	
 	return 0;
 }
