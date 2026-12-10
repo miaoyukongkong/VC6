@@ -3,53 +3,122 @@
 using namespace std;
 
 //基类
-class A
+class BaseClass1
 {
-	int an;
+protected:
+	int v1,v2;
 public:
-	A(){}
-	A(int n)
+	BaseClass1():v1(0),v2(0)
 	{
-		an=n;
+		cout<<"BaseClass1 无参构造函数"<<endl;
 	}
-	void print()
+	BaseClass1(int m,int n)
 	{
-		cout<<"A的对象：";
-		cout<<"an:"<<an;
+		v1=m;
+		v2=n;
+		cout<<"BaseClass1 带2个参数构造函数"<<endl;
 	}
-	void print(int k)
+	~BaseClass1()
 	{
-		cout<<"an:"<<an;
+		cout<<"BaseClass1 析构函数"<<endl;
+	}
+	void SetValue(int m,int n)
+	{
+		v1=m;
+		v2=n;
+	}
+	void PrintValue()
+	{
+		cout<<"v1="<<v1<<"\tv2="<<v2;
 	}
 };
 
-class B:public A
+class BaseClass2
 {
-	int bn;
+protected:
+	int v1,v4;
 public:
-	B(int n):A(2*n)
+	BaseClass2():v1(1),v4(1)
 	{
-		bn=n;
+		cout<<"BaseClass2 无参构造函数"<<endl;
 	}
-	void print()
+	BaseClass2(int m,int n)
 	{
-		cout<<"\nB的对象：";
-		A::print(1);
-		cout<<",bn="<<bn<<endl;
+		v1=m;
+		v4=n;
+		cout<<"BaseClass2 带2个参数构造函数"<<endl;
+	}
+	~BaseClass2()
+	{
+		cout<<"BaseClass2 析构函数"<<endl;
+	}
+	void SetValue(int m,int n)
+	{
+		v1=m;
+		v4=n;
+	}
+	void PrintValue()
+	{
+		cout<<"v1="<<v1<<"\tv4="<<v4;
+	}
+};
+
+class DerivedClass:public BaseClass1,public BaseClass2
+{
+public:
+	int v3;
+public:
+	DerivedClass():BaseClass1(0,0),BaseClass2(0,0),v3(0)
+	{
+		cout<<"DerivedClass 无参构造函数"<<endl;
+	}
+	DerivedClass(int k)
+	{
+		v3=k;
+		cout<<"DerivedClass 带1个参数构造函数"<<endl;
+	}
+	DerivedClass(int m,int n,int k,int t):BaseClass1(m,n),BaseClass2(m,t),v3(k)
+	{
+		cout<<"DerivedClass 带4个参数构造函数"<<endl;
+	}
+	~DerivedClass()
+	{
+		cout<<"DerivedClass 析构函数"<<endl;
+	}
+	void SetValue(int m,int n,int k, int h)
+	{
+		BaseClass1::SetValue(m,n);
+		BaseClass2::SetValue(2*m,h);
+		v3=k;
+	}
+	void SetValue(int m,int n,int k)
+	{
+		BaseClass1::SetValue(m,n);
+		BaseClass2::SetValue(2*m,2*n);
+		v3=k;
+	}
+	void SetValue(int m,int n)
+	{
+		BaseClass1::SetValue(m,n);
+		BaseClass2::SetValue(-1,-1);
+		v3=-1;
+	}
+	void PrintValue()
+	{
+		BaseClass1::PrintValue();
+		cout<<"\tv3="<<v3<<endl;
+		BaseClass2::PrintValue();
+		cout<<endl;
 	}
 };
 
 
 int main()
 {
-	//程序5-14，类型兼容规则的验证
-	A a(10);
-	B b(20);
-	a.print();
-	b.print();
-	a=b;
-	a.print();
-	b.print();
-
+	//程序5-19，多重继承
+	cout<<"带参数对象的创建"<<endl;
+	DerivedClass derivedCla1(1000,2000,3000,4000);
+	derivedCla1.PrintValue();
+	
 	return 0;
 }
