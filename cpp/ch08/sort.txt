@@ -1,0 +1,5 @@
+2018001002 lisi 9
+2018001003 wangwu 85
+2018001001 zhangsan 90
+2008001005 zhouwuzhengwangyisi 100
+2018001004 zhangsanfeng 100
