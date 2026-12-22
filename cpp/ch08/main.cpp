@@ -1,62 +1,75 @@
 #include <iostream>
 #include <fstream>
-#include <iomanip>
-#include <string>
-using namespace std;
 
-class CStudent
-{
-public:
-	char id[11];
-	char name[21];
-	int score;
-};
+using namespace std;
 
 int main()
 {
-	//程序8-12，在二进制文件中查找信息
-	CStudent stu;
-	int count=0;
-	//C++整型数的最小值
-	int maxScore=INT_MIN;
-	//C++整型数的最大值
-	int minScore=INT_MAX;
-	int maxNo=0,minNo=0;
-	ifstream inFile("student.dat",ios::in | ios::binary);
-	if(!inFile)
+	//习题8-5.5，按奇偶拆分文本文件中的整数
+	//1.生成模拟测试文件
+	ofstream outData("c8-5.5-data.txt",ios::out | ios::trunc);
+	if(!outData)
 	{
-		cout<<"创建文件失败"<<endl;
+		cout<<"Data create error."<<endl;
 		return 0;
 	}
+	outData<<"12 -7 0 25 8 19 -4 33 100 1"<<endl;
+	outData.close();
 	
-	while(inFile.read((char *)&stu,sizeof(CStudent)))
+	//2. 打开源文件与两个目标文件
+	ifstream inf("c8-5.5-data.txt",ios::in);
+	if(!inf)
 	{
-		//查找最高分学生
-		if(stu.score>maxScore)
-		{
-			maxScore=stu.score;
-			maxNo=count;
-		}
-		//查找最低分学生
-		else if(stu.score<minScore)
-		{
-			minScore=stu.score;
-			minNo=count;
-		}
-		count++;
+		cout<<"c8-5.5-data.txt open error." << endl;
+		return 0;
+	}
+	ofstream oddFile("c8-5.5-file1.txt",ios::out | ios::trunc);
+	if(!oddFile)
+	{
+		cout<<"c8-5.5-file1.txt open error."<<endl;
+		inf.close();
+		return 0;
+	}
+	ofstream evenFile("c8-5.5-file2.txt",ios::out | ios::trunc);
+	if(!evenFile)
+	{
+		cout<<"c8-5.5-file2.txt open error."<<endl;
+		inf.close();
+		oddFile.close();
+		return 0;
 	}
 
-	//将流恢复为正常状态，必不可少
-	inFile.clear();
-	//将文件读指针移动到最高分记录
-	inFile.seekg(sizeof(CStudent)*maxNo,ios::beg);
-	inFile.read((char *)&stu,sizeof(stu));
-	cout<<"最高分记录："<<maxNo<<":"<<stu.id<<","<<stu.name<<","<<stu.score<<endl;
-	//将文件读指针移动到最低分记录
-	inFile.seekg(sizeof(CStudent)*minNo,ios::beg);
-	inFile.read((char *)&stu,sizeof(stu));
-	cout<<"最低分记录："<<minNo<<":"<<stu.id<<","<<stu.name<<","<<stu.score<<endl;
-	inFile.close();
-	
+	int num;
+	bool firstOdd=true;
+	bool firstEven=true;
+
+	// 逐个读取整数，奇数写入 file1，偶数写入 file2
+	while((inf>>num) ? true : false)
+	{
+		if(num % 2 !=0)
+		{
+			if(!firstOdd)
+				oddFile<<" ";
+			firstOdd=false;
+			oddFile<<num;
+		}
+		else
+		{
+			if(!firstEven)
+				evenFile<<" ";
+			firstEven=false;
+			evenFile<<num;
+		}
+	}
+
+	oddFile<<endl;
+	evenFile<<endl;
+
+	evenFile.close();
+	oddFile.close();
+	inf.close();
+
+	cout<<"拆分完成。"<<endl;
+
 	return 0;
 }
