@@ -1,40 +1,40 @@
 #include <stdio.h>
 
-int MaxSeq(int A[],int n,int C[]){
-	int MaxSum=0,sum=0,i,count=0;
-	//子数组的起点为C[0],终点为C[1]
-	C[0]=C[1]=0;
-	for(i=0;i<n;i++){
-		sum+=A[i];
-		//子数组的长度
-		count++;
-		if(sum>MaxSum){
-			MaxSum=sum;
-			C[1]=i;
-			C[0]=C[1]-count+1;
-		}
-		if(sum<0){
-			sum=0;
-			count=0;
+void printFibonacci(int n){
+	if(n<=0){
+		printf("请输入正整数！\n");
+		return;
+	}
+
+	//仅使用常数个变量，空间复杂度为O(1)
+	//使用long long防止项数较大时（超过第46项）int溢出
+	//VC6 中使用 __int64 代替 long long 防止溢出
+	__int64 prev2=1;	//第i-2项
+	__int64 prev1=1;	//第i-1项
+	__int64 curr=0;	//第i项
+
+	for(int i=1;i<=n;i++){
+		if(i==1 || i==2)
+			printf("1 ");
+		else{
+			curr=prev2+prev1;
+			printf("%I64d ",curr);
+			//滚动更新前两项
+			prev2=prev1;
+			prev1=curr;
 		}
 	}
-	if(MaxSum<0){
-		C[0]=C[1]=0;
-		return 0;
-	}
-	return MaxSum;
+	printf("\n");
 }
 
 int main(int argc,char ** argv){
-	//程序1-6，动态规划法求最大子序列和
-	int A[]={1,3,-4,5,-6,4,6,-3,-2,6};
-	int C[2];
-	int n=sizeof(A)/sizeof(int);
-	int sum=MaxSeq(A,n,C);
-	if(sum>0)
-		printf("最大子数组和为：%d从A[%d]到A[%d]\n",sum,C[0],C[1]);
-	else
-		printf("全部数据均为负数，最大子数组和为0\n");
+	//习题1-4.2，列出斐波那契数列的前n项
+	int n;
+	printf("请输入正整数n：");
+	if(scanf("%d",&n)==1){
+		printf("斐波那契数列的前%d项为：\n",n);
+		printFibonacci(n);
+	}
 
 	return 0;
 }
