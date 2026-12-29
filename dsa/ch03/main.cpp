@@ -5,85 +5,94 @@
 #define FALSE 0
 #define ERROR -1
 
-//链式栈
+//链式队列
 typedef int ELEMType;
 typedef struct node{
 	ELEMType data;
 	struct node *next;
-}LinkStackNode;
-typedef LinkStackNode * LinkStack;
+}LinkQueueNode;
+typedef struct{
+	LinkQueueNode *front,*rear;
+}LinkQueue;
 
-//初始化栈
-int initStack(LinkStack *mys){
-	*mys=NULL;
+//初始化
+int initQueue(LinkQueue *myq){
+	(*myq).front=NULL;
+	(*myq).rear=NULL;
 	return TRUE;
 }
 
+//清空
+int clear(LinkQueue *myq){
+	LinkQueueNode *temp;
+	int counter=0;
+	temp=(*myq).front;
+	while(temp!=NULL){
+		(*myq).front=(*myq).front->next;
+		free(temp);
+		temp=(*myq).front;
+		counter++;
+	}
+	(*myq).front=NULL;
+	(*myq).rear=NULL;
+	return TRUE;
+}
 
-
-//判断栈空
-int isEmpty(LinkStack *mys){
-	if(*mys==NULL) return TRUE;
+//判断空
+int isEmpty(LinkQueue *myq){
+	if((*myq).front==NULL && (*myq).rear==NULL) return TRUE;
 	else return FALSE;
 }
 
-//入栈
-int push(LinkStack *mys,ELEMType x){
-	LinkStackNode *p;
-	p=(LinkStackNode *)malloc(sizeof(LinkStackNode));
-	if(p!=NULL){
-		p->data=x;
-		p->next=(*mys);
-		(*mys)=p;
+//入队
+int enqueue(LinkQueue *myq,ELEMType x){
+	LinkQueueNode *temp;
+	temp=(LinkQueueNode *)malloc(sizeof(LinkQueueNode));
+	if(temp==NULL) return FALSE;
+	temp->data=x;
+	temp->next=NULL;
+	if((*myq).front==NULL){		//处理第一个元素
+		(*myq).front=temp;
+		(*myq).rear=temp;
 	}
-	else{
-		printf("栈满\n");
-		return FALSE;
-	}
-	return TRUE;
-}
-
-//出栈
-int pop(LinkStack *mys,ELEMType *x){
-	LinkStackNode *temp;
-	if(isEmpty(mys)==FALSE){
-		*x=(*mys)->data;
-		temp=(*mys);
-		*mys=(*mys)->next;
-		free(temp);
-		return TRUE;
-	}
-	else{
-		printf("栈空\n");
-		return FALSE;
-	}
-}
-
-//将栈清空
-int clear(LinkStack *mys){
-	int elem;
-	while((*mys)!=NULL){
-		pop(mys,&elem);
+	else{						//处理非第一个元素
+		(*myq).rear->next=temp;
+		(*myq).rear=temp;
 	}
 	return TRUE;
 }
 
-//【新增】获取栈顶元素
-int gettop(LinkStack *mys,ELEMType *x){
-	if(isEmpty(mys)==FALSE){
-		*x=(*mys)->data;
-		return TRUE;
-	}
-	else{
-		printf("栈空\n");
+//出队
+int dequeue(LinkQueue *myq,ELEMType *x){
+	LinkQueueNode *temp;
+	if(isEmpty(myq)==TRUE){
+		printf("队列为空\n");
 		return FALSE;
 	}
+	*x=(*myq).front->data;
+	temp=(*myq).front;
+	(*myq).front=temp->next;
+	if((*myq).front==NULL){		//最后一个元素出队
+		(*myq).rear=NULL;
+	}
+	free(temp);
+	return TRUE;
 }
 
-//【新增】获取链栈元素个数
-int getLength(LinkStack *mys){
+//【新增】获取队头元素
+int getFront(LinkQueue *myq,ELEMType *x){
+	if(isEmpty(myq)==TRUE){
+		printf("队列为空\n");
+		return FALSE;
+	}
+	*x=(*myq).front->data;
+	return TRUE;
+}
+
+//【新增】获取队列元素个数
+int getLength(LinkQueue *myq){
 	int count=0;
-	LinkStackNode *p=*mys;
+	LinkQueueNode *p=(*myq).front;
 	while(p!=NULL){
 		count++;
 		p=p->next;
@@ -91,14 +100,14 @@ int getLength(LinkStack *mys){
 	return count;
 }
 
-//【新增】遍历打印栈内元素（从栈顶到栈底）
-void printStack(LinkStack *mys){
-	LinkStackNode *p=*mys;
-	if(isEmpty(mys)==TRUE){
-		printf("当前链栈为空\n");
+//【新增】遍历打印队列元素（从队头到队尾）
+void printQueue(LinkQueue *myq){
+	LinkQueueNode *p=(*myq).front;
+	if(isEmpty(myq)==TRUE){
+		printf("当前链队为空\n");
 		return;
 	}
-	printf("链栈元素(栈顶->栈底): ");
+	printf("链队元素(队头->队尾): ");
 	while(p!=NULL){
 		printf("%d ", p->data);
 		p=p->next;
@@ -107,38 +116,44 @@ void printStack(LinkStack *mys){
 }
 
 int main(int argc,char ** argv){
-	//程序3-2，测试链式栈
-	LinkStack s;
+	//程序3-4，测试链式队列
+	LinkQueue q;
 	ELEMType val;
 	int i;
 
 	//1. 初始化与判空测试
-	initStack(&s);
-	printf("初始化后，链栈是否为空: %s\n", isEmpty(&s) ? "是" : "否");
+	initQueue(&q);
+	printf("初始化后，链队是否为空: %s\n", isEmpty(&q) ? "是" : "否");
 
-	//2. 批量入栈测试 (10, 20, 30, 40, 50)
-	for(i=1; i<=5; i++){
-		push(&s, i*10);
+	//2. 批量入队测试 (10, 20, 30)
+	for(i=1; i<=3; i++){
+		enqueue(&q, i*10);
 	}
-	printf("入栈5个元素后，链栈长度: %d\n", getLength(&s));
-	printStack(&s);
+	printf("入队3个元素后，链队长度: %d\n", getLength(&q));
+	printQueue(&q);
 
-	//3. 获取栈顶测试
-	if(gettop(&s, &val)==TRUE){
-		printf("当前栈顶元素为: %d\n", val);
+	//3. 获取队头与全部出队测试（重点验证最后一个元素出队时 rear 是否正确置 NULL）
+	if(getFront(&q, &val)==TRUE){
+		printf("当前队头元素为: %d\n", val);
 	}
-
-	//4. 出栈测试
-	if(pop(&s, &val)==TRUE){
-		printf("出栈一个元素: %d\n", val);
+	while(isEmpty(&q)==FALSE){
+		if(dequeue(&q, &val)==TRUE){
+			printf("出队元素: %d\n", val);
+		}
 	}
-	printStack(&s);
+	printf("全部出队后，链队是否为空: %s\n", isEmpty(&q) ? "是" : "否");
 
-	//5. 清空与空栈出栈边界测试
-	clear(&s);
-	printf("执行清空后，链栈长度: %d\n", getLength(&s));
-	printf("尝试对空链栈执行出栈: ");
-	pop(&s, &val);
+	//4. 空队出队异常边界测试
+	printf("尝试对空链队执行出队: ");
+	dequeue(&q, &val);
+
+	//5. 出空后再次入队与清空测试
+	enqueue(&q, 100);
+	enqueue(&q, 200);
+	printf("重新入队2个元素后，");
+	printQueue(&q);
+	clear(&q);
+	printf("执行清空后，链队长度: %d\n", getLength(&q));
 
 	return 0;
 }
