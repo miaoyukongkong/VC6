@@ -4,156 +4,203 @@
 #define TRUE 1
 #define FALSE 0
 #define ERROR -1
+#ifndef maxSize
+#define maxSize 100
+#endif
 
-//链式队列
+//顺序队列
 typedef int ELEMType;
-typedef struct node{
-	ELEMType data;
-	struct node *next;
-}LinkQueueNode;
 typedef struct{
-	LinkQueueNode *front,*rear;
-}LinkQueue;
+	ELEMType element[maxSize];
+	int front,rear;
+}SeqQueue;
 
 //初始化
-int initQueue(LinkQueue *myq){
-	(*myq).front=NULL;
-	(*myq).rear=NULL;
+int initQueue(SeqQueue *myq){
+	myq->front=0;
+	myq->rear=0;
 	return TRUE;
 }
 
 //清空
-int clear(LinkQueue *myq){
-	LinkQueueNode *temp;
-	int counter=0;
-	temp=(*myq).front;
-	while(temp!=NULL){
-		(*myq).front=(*myq).front->next;
-		free(temp);
-		temp=(*myq).front;
-		counter++;
-	}
-	(*myq).front=NULL;
-	(*myq).rear=NULL;
+int clear(SeqQueue *myq){
+	myq->front=myq->rear;
 	return TRUE;
 }
 
 //判断空
-int isEmpty(LinkQueue *myq){
-	if((*myq).front==NULL && (*myq).rear==NULL) return TRUE;
+int isEmpty(SeqQueue *myq){
+	if(myq->front==myq->rear) return TRUE;
 	else return FALSE;
 }
 
+//判断满
+int isFull(SeqQueue *myq){
+	if((myq->rear+1)%maxSize==myq->front) return TRUE;
+	else return FALSE;
+}
+
+//求长度
+int length(SeqQueue *myq){
+	return (myq->rear-myq->front+maxSize)%maxSize;
+}
+
 //入队
-int enqueue(LinkQueue *myq,ELEMType x){
-	LinkQueueNode *temp;
-	temp=(LinkQueueNode *)malloc(sizeof(LinkQueueNode));
-	if(temp==NULL) return FALSE;
-	temp->data=x;
-	temp->next=NULL;
-	if((*myq).front==NULL){		//处理第一个元素
-		(*myq).front=temp;
-		(*myq).rear=temp;
+int enqueue(SeqQueue *myq,ELEMType x){
+	if(isFull(myq)==TRUE){
+		printf("队列已满\n");
+		return FALSE;
 	}
-	else{						//处理非第一个元素
-		(*myq).rear->next=temp;
-		(*myq).rear=temp;
-	}
+	myq->element[myq->rear]=x;
+	myq->rear=(myq->rear+1)%maxSize; //取模后写回，防止指针一直递增
 	return TRUE;
 }
 
 //出队
-int dequeue(LinkQueue *myq,ELEMType *x){
-	LinkQueueNode *temp;
+int dequeue(SeqQueue *myq,ELEMType *x){
 	if(isEmpty(myq)==TRUE){
 		printf("队列为空\n");
 		return FALSE;
 	}
-	*x=(*myq).front->data;
-	temp=(*myq).front;
-	(*myq).front=temp->next;
-	if((*myq).front==NULL){		//最后一个元素出队
-		(*myq).rear=NULL;
-	}
-	free(temp);
+	*x=myq->element[myq->front];
+	myq->front=(myq->front+1)%maxSize; //取模后写回
 	return TRUE;
 }
 
-//【新增】获取队头元素
-int getFront(LinkQueue *myq,ELEMType *x){
-	if(isEmpty(myq)==TRUE){
-		printf("队列为空\n");
-		return FALSE;
-	}
-	*x=(*myq).front->data;
+//使用队列模拟的栈类型
+typedef struct{
+	SeqQueue P,Q;
+}simuStack;
+//typedef int ELEMType;
+
+//初始化
+int initsimuS(simuStack *simus){
+	initQueue(&simus->P);
+	initQueue(&simus->Q);
 	return TRUE;
 }
 
-//【新增】获取队列元素个数
-int getLength(LinkQueue *myq){
-	int count=0;
-	LinkQueueNode *p=(*myq).front;
-	while(p!=NULL){
-		count++;
-		p=p->next;
-	}
-	return count;
+//清空栈
+int clearsimuS(simuStack *simus){
+	clear(&simus->P);
+	clear(&simus->Q);
+	return TRUE;
 }
 
-//【新增】遍历打印队列元素（从队头到队尾）
-void printQueue(LinkQueue *myq){
-	LinkQueueNode *p=(*myq).front;
-	if(isEmpty(myq)==TRUE){
-		printf("当前链队为空\n");
+//判空
+int isEmptysimuS(simuStack *simus){
+	if(isEmpty(&simus->P)==TRUE && isEmpty(&simus->Q)==TRUE) return TRUE;
+	else return FALSE;
+}
+
+//判满
+int isFullsimuS(simuStack *simus){
+	if(isFull(&simus->P)==TRUE) return TRUE;
+	else return FALSE;
+}
+
+//求长度
+int lengthsimuS(simuStack *simus){
+	int length1;
+	length1=(simus->P.rear - simus->P.front + maxSize) % maxSize;
+	return length1;
+}
+
+//入栈
+int pushsimuS(simuStack *simus,ELEMType x){
+	if(isFull(&simus->P)==FALSE){
+		enqueue(&simus->P,x);
+		return TRUE;
+	}
+	return FALSE;
+}
+
+//出栈
+int popsimuS(simuStack *simus,ELEMType *x){
+	ELEMType temp;
+	if(isEmpty(&simus->P)==TRUE) return FALSE;
+	while(isEmpty(&simus->P)==FALSE){
+		dequeue(&simus->P,&temp);
+		if(isEmpty(&simus->P)==FALSE) enqueue(&simus->Q,temp);
+	}
+	*x=temp;
+	printf("x=%d",*x);
+	while(isEmpty(&simus->Q)==FALSE){
+		dequeue(&simus->Q,&temp);
+		enqueue(&simus->P,temp);
+	}
+	return TRUE;
+}
+
+//【新增】获取栈顶元素（不改变栈内状态）
+int getTopsimuS(simuStack *simus,ELEMType *x){
+	ELEMType temp;
+	if(isEmpty(&simus->P)==TRUE) return FALSE;
+	while(isEmpty(&simus->P)==FALSE){
+		dequeue(&simus->P,&temp);
+		enqueue(&simus->Q,temp);
+	}
+	*x=temp; //最后一个出队的就是栈顶
+	while(isEmpty(&simus->Q)==FALSE){
+		dequeue(&simus->Q,&temp);
+		enqueue(&simus->P,temp);
+	}
+	return TRUE;
+}
+
+//【新增】打印模拟栈当前元素（栈底 -> 栈顶）
+void printsimuS(simuStack *simus){
+	int i;
+	if(isEmptysimuS(simus)==TRUE){
+		printf("当前模拟栈为空\n");
 		return;
 	}
-	printf("链队元素(队头->队尾): ");
-	while(p!=NULL){
-		printf("%d ", p->data);
-		p=p->next;
+	printf("模拟栈元素(栈底->栈顶): ");
+	i=simus->P.front;
+	while(i!=simus->P.rear){
+		printf("%d ", simus->P.element[i]);
+		i=(i+1)%maxSize;
 	}
 	printf("\n");
 }
 
 int main(int argc,char ** argv){
-	//程序3-4，测试链式队列
-	LinkQueue q;
-	ELEMType val;
+	//程序3-6，使用队列模拟栈
+	simuStack mys;
 	int i;
+	ELEMType k=0;
 
-	//1. 初始化与判空测试
-	initQueue(&q);
-	printf("初始化后，链队是否为空: %s\n", isEmpty(&q) ? "是" : "否");
+	i=initsimuS(&mys);
+	printf("length=%d\n",lengthsimuS(&mys));
 
-	//2. 批量入队测试 (10, 20, 30)
-	for(i=1; i<=3; i++){
-		enqueue(&q, i*10);
+	//1. 测试空栈出栈
+	if(popsimuS(&mys,&k)==FALSE) printf("空\n");
+
+	//2. 连续入栈 0~5（共6个元素）
+	for(i=0;i<6;i++){
+		if(pushsimuS(&mys,i)==FALSE) printf("满i=%d\n",i);
 	}
-	printf("入队3个元素后，链队长度: %d\n", getLength(&q));
-	printQueue(&q);
+	printf("length=%d\n",lengthsimuS(&mys));
 
-	//3. 获取队头与全部出队测试（重点验证最后一个元素出队时 rear 是否正确置 NULL）
-	if(getFront(&q, &val)==TRUE){
-		printf("当前队头元素为: %d\n", val);
+	//3. 出栈 4 次（观察后进先出顺序：5, 4, 3, 2）
+	for(i=0;i<4;i++){
+		if(popsimuS(&mys,&k)==TRUE) printf("k=%d i=%d\n",k,i);
+		else printf("空i=%d\n",i);
 	}
-	while(isEmpty(&q)==FALSE){
-		if(dequeue(&q, &val)==TRUE){
-			printf("出队元素: %d\n", val);
-		}
+	printf("\n");
+
+	//4. 再连续入栈 6~9（共4个元素，此时栈内共有 0, 1, 6, 7, 8, 9）
+	for(i=6;i<10;i++){
+		if(pushsimuS(&mys,i)==FALSE) printf("满i=%d\n",i);
 	}
-	printf("全部出队后，链队是否为空: %s\n", isEmpty(&q) ? "是" : "否");
+	printf("length=%d\n",lengthsimuS(&mys));
 
-	//4. 空队出队异常边界测试
-	printf("尝试对空链队执行出队: ");
-	dequeue(&q, &val);
-
-	//5. 出空后再次入队与清空测试
-	enqueue(&q, 100);
-	enqueue(&q, 200);
-	printf("重新入队2个元素后，");
-	printQueue(&q);
-	clear(&q);
-	printf("执行清空后，链队长度: %d\n", getLength(&q));
+	//5. 出栈 6 次（i=4 到 9，全部出栈：9, 8, 7, 6, 1, 0）
+	for(i=4;i<10;i++){
+		if(popsimuS(&mys,&k)==TRUE) printf("k=%d i=%d\n",k,i);
+		else printf("空i=%d\n",i);
+	}
+	printf("\n");
 
 	return 0;
 }
