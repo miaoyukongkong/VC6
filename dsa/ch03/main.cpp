@@ -67,140 +67,46 @@ int dequeue(SeqQueue *myq,ELEMType *x){
 	return TRUE;
 }
 
-//使用队列模拟的栈类型
-typedef struct{
-	SeqQueue P,Q;
-}simuStack;
-//typedef int ELEMType;
-
-//初始化
-int initsimuS(simuStack *simus){
-	initQueue(&simus->P);
-	initQueue(&simus->Q);
-	return TRUE;
-}
-
-//清空栈
-int clearsimuS(simuStack *simus){
-	clear(&simus->P);
-	clear(&simus->Q);
-	return TRUE;
-}
-
-//判空
-int isEmptysimuS(simuStack *simus){
-	if(isEmpty(&simus->P)==TRUE && isEmpty(&simus->Q)==TRUE) return TRUE;
-	else return FALSE;
-}
-
-//判满
-int isFullsimuS(simuStack *simus){
-	if(isFull(&simus->P)==TRUE) return TRUE;
-	else return FALSE;
-}
-
-//求长度
-int lengthsimuS(simuStack *simus){
-	int length1;
-	length1=(simus->P.rear - simus->P.front + maxSize) % maxSize;
-	return length1;
-}
-
-//入栈
-int pushsimuS(simuStack *simus,ELEMType x){
-	if(isFull(&simus->P)==FALSE){
-		enqueue(&simus->P,x);
-		return TRUE;
-	}
-	return FALSE;
-}
-
-//出栈
-int popsimuS(simuStack *simus,ELEMType *x){
-	ELEMType temp;
-	if(isEmpty(&simus->P)==TRUE) return FALSE;
-	while(isEmpty(&simus->P)==FALSE){
-		dequeue(&simus->P,&temp);
-		if(isEmpty(&simus->P)==FALSE) enqueue(&simus->Q,temp);
-	}
-	*x=temp;
-	printf("x=%d",*x);
-	while(isEmpty(&simus->Q)==FALSE){
-		dequeue(&simus->Q,&temp);
-		enqueue(&simus->P,temp);
-	}
-	return TRUE;
-}
-
-//【新增】获取栈顶元素（不改变栈内状态）
-int getTopsimuS(simuStack *simus,ELEMType *x){
-	ELEMType temp;
-	if(isEmpty(&simus->P)==TRUE) return FALSE;
-	while(isEmpty(&simus->P)==FALSE){
-		dequeue(&simus->P,&temp);
-		enqueue(&simus->Q,temp);
-	}
-	*x=temp; //最后一个出队的就是栈顶
-	while(isEmpty(&simus->Q)==FALSE){
-		dequeue(&simus->Q,&temp);
-		enqueue(&simus->P,temp);
-	}
-	return TRUE;
-}
-
-//【新增】打印模拟栈当前元素（栈底 -> 栈顶）
-void printsimuS(simuStack *simus){
+//输出n个空格
+void printBlank(int n){
 	int i;
-	if(isEmptysimuS(simus)==TRUE){
-		printf("当前模拟栈为空\n");
-		return;
-	}
-	printf("模拟栈元素(栈底->栈顶): ");
-	i=simus->P.front;
-	while(i!=simus->P.rear){
-		printf("%d ", simus->P.element[i]);
-		i=(i+1)%maxSize;
-	}
-	printf("\n");
+	for(i=0;i<n;i++) printf(" ");
 }
+
+//输出杨辉三角形
+void yangTri(int n){
+	SeqQueue myq;
+	int i,j,k,first,second,add;
+	initQueue(&myq);
+	printBlank(n-1);
+	printf("	1\n");				//直接输出第一行
+	enqueue(&myq,1);				//第二行的左1入队
+	for(i=2;i<=n;i++){				//输出第二行至第n行
+		enqueue(&myq,1);
+		first=1;
+		dequeue(&myq,&first);
+		printBlank(n-i);
+		printf("%d ",first);			//输出本行左1
+		for(j=1;j<i-1;j++){			//输出中间部分
+			dequeue(&myq,&second);
+			add=first+second;
+			printf("%d ",add);		//输出前一行左上、右上的值之和
+			enqueue(&myq,add);
+			first=second;
+		}
+		printf("%d",1);				//输出本行右1
+		enqueue(&myq,1);			//下一行右1入队
+		printf("\n");
+	}
+}
+
 
 int main(int argc,char ** argv){
-	//程序3-6，使用队列模拟栈
-	simuStack mys;
-	int i;
-	ELEMType k=0;
-
-	i=initsimuS(&mys);
-	printf("length=%d\n",lengthsimuS(&mys));
-
-	//1. 测试空栈出栈
-	if(popsimuS(&mys,&k)==FALSE) printf("空\n");
-
-	//2. 连续入栈 0~5（共6个元素）
-	for(i=0;i<6;i++){
-		if(pushsimuS(&mys,i)==FALSE) printf("满i=%d\n",i);
-	}
-	printf("length=%d\n",lengthsimuS(&mys));
-
-	//3. 出栈 4 次（观察后进先出顺序：5, 4, 3, 2）
-	for(i=0;i<4;i++){
-		if(popsimuS(&mys,&k)==TRUE) printf("k=%d i=%d\n",k,i);
-		else printf("空i=%d\n",i);
-	}
-	printf("\n");
-
-	//4. 再连续入栈 6~9（共4个元素，此时栈内共有 0, 1, 6, 7, 8, 9）
-	for(i=6;i<10;i++){
-		if(pushsimuS(&mys,i)==FALSE) printf("满i=%d\n",i);
-	}
-	printf("length=%d\n",lengthsimuS(&mys));
-
-	//5. 出栈 6 次（i=4 到 9，全部出栈：9, 8, 7, 6, 1, 0）
-	for(i=4;i<10;i++){
-		if(popsimuS(&mys,&k)==TRUE) printf("k=%d i=%d\n",k,i);
-		else printf("空i=%d\n",i);
-	}
-	printf("\n");
+	//程序3-10，输出杨辉三角形
+	int n;
+	printf("输出的杨辉三角形的行数n是：");
+	scanf("%d",&n);
+	yangTri(n);
 
 	return 0;
 }
