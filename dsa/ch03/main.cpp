@@ -8,105 +8,149 @@
 #define maxSize 100
 #endif
 
-//顺序队列
+//顺序栈
 typedef int ELEMType;
 typedef struct{
 	ELEMType element[maxSize];
-	int front,rear;
-}SeqQueue;
+	int top;
+}SeqStack;
 
-//初始化
-int initQueue(SeqQueue *myq){
-	myq->front=0;
-	myq->rear=0;
+//初始化栈
+int initStack(SeqStack *mys){
+	mys->top=0;
 	return TRUE;
 }
 
-//清空
-int clear(SeqQueue *myq){
-	myq->front=myq->rear;
+//将栈清空
+int clear(SeqStack *mys){
+	mys->top=0;
 	return TRUE;
 }
 
-//判断空
-int isEmpty(SeqQueue *myq){
-	if(myq->front==myq->rear) return TRUE;
+//判断栈空
+int isEmpty(SeqStack *mys){
+	if(mys->top==0) return TRUE;
 	else return FALSE;
 }
 
-//判断满
-int isFull(SeqQueue *myq){
-	if((myq->rear+1)%maxSize==myq->front) return TRUE;
+//判断栈满
+int isFull(SeqStack *mys){
+	if(mys->top==maxSize) return TRUE;
 	else return FALSE;
 }
 
-//求长度
-int length(SeqQueue *myq){
-	return (myq->rear-myq->front+maxSize)%maxSize;
-}
-
-//入队
-int enqueue(SeqQueue *myq,ELEMType x){
-	if(isFull(myq)==TRUE){
-		printf("队列已满\n");
+//入栈
+int push(SeqStack *mys,ELEMType x){
+	if(isFull(mys)==FALSE) mys->element[mys->top++]=x;
+	else{
+		printf("栈满\n");
 		return FALSE;
 	}
-	myq->element[myq->rear]=x;
-	myq->rear=(myq->rear+1)%maxSize; //取模后写回，防止指针一直递增
 	return TRUE;
 }
 
-//出队
-int dequeue(SeqQueue *myq,ELEMType *x){
-	if(isEmpty(myq)==TRUE){
-		printf("队列为空\n");
+//出栈
+int pop(SeqStack *mys,ELEMType *x){
+	if(isEmpty(mys)==FALSE){
+		*x=mys->element[--mys->top];
+		return TRUE;
+	}
+	else{
+		printf("栈空\n");
 		return FALSE;
 	}
-	*x=myq->element[myq->front];
-	myq->front=(myq->front+1)%maxSize; //取模后写回
-	return TRUE;
 }
 
-//输出n个空格
-void printBlank(int n){
+//获取栈顶元素
+int gettop(SeqStack *mys,ELEMType *x){
+	if(isEmpty(mys)==FALSE){
+		*x=mys->element[mys->top-1];
+		return TRUE;
+	}
+	else{
+		printf("栈空\n");
+		return FALSE;
+	}
+}
+
+//获取栈中元素个数
+int getLength(SeqStack *mys){
+	return mys->top;
+}
+
+//从栈底到栈顶遍历打印栈内元素
+void printStack(SeqStack *mys){
 	int i;
-	for(i=0;i<n;i++) printf(" ");
+	if(isEmpty(mys)==TRUE){
+		printf("栈空\n");
+		return;
+	}
+	printf("栈内元素（栈底→栈顶）：");
+	for(i=0;i<mys->top;i++){
+		printf("%d ",mys->element[i]);
+	}
+	printf("\n");
 }
 
-//输出杨辉三角形
-void yangTri(int n){
-	SeqQueue myq;
-	int i,j,k,first,second,add;
-	initQueue(&myq);
-	printBlank(n-1);
-	printf("	1\n");				//直接输出第一行
-	enqueue(&myq,1);				//第二行的左1入队
-	for(i=2;i<=n;i++){				//输出第二行至第n行
-		enqueue(&myq,1);
-		first=1;
-		dequeue(&myq,&first);
-		printBlank(n-i);
-		printf("%d ",first);			//输出本行左1
-		for(j=1;j<i-1;j++){			//输出中间部分
-			dequeue(&myq,&second);
-			add=first+second;
-			printf("%d ",add);		//输出前一行左上、右上的值之和
-			enqueue(&myq,add);
-			first=second;
+//判断给定的出栈序列 popped 是否能由入栈序列 pushed 经栈操作得到
+int isValidPopSeq(ELEMType pushed[],ELEMType popped[],int n){
+	SeqStack s;
+	int i,j=0;
+	ELEMType topVal,dummy;
+
+	initStack(&s);
+	for(i=0;i<n;i++){
+		//1.按顺序将入栈序列元素压入栈中
+		if(push(&s,pushed[i])==FALSE){
+			return FALSE;
 		}
-		printf("%d",1);				//输出本行右1
-		enqueue(&myq,1);			//下一行右1入队
-		printf("\n");
+		//2.只要栈肥非空，且栈顶元素等于当前期望的出栈元素，就连续出栈
+		while(isEmpty(&s)==FALSE){
+			gettop(&s,&topVal);
+			if(topVal==popped[j]){
+				pop(&s,&dummy);
+				j++;
+			}
+			else{
+				break;
+			}
+		}
+	}
+	//3.若所有元素均成功按序匹配出栈（栈空且j==n），则合法
+	return isEmpty(&s);
+}
+
+//【新增】辅助打印数组序列
+void printArray(ELEMType arr[], int n){
+	int i;
+	for(i = 0; i < n; i++){
+		printf("%d ", arr[i]);
 	}
 }
-
 
 int main(int argc,char ** argv){
-	//程序3-10，输出杨辉三角形
-	int n;
-	printf("输出的杨辉三角形的行数n是：");
-	scanf("%d",&n);
-	yangTri(n);
+	//习题3-5.4，出栈序列合法性验证
+	ELEMType pushed[] = {1, 2, 3, 4, 5};
+	ELEMType pop1[]   = {4, 5, 3, 2, 1};	//合法序列
+	ELEMType pop2[]   = {4, 3, 5, 1, 2};	//非法序列（1在2底下，不可能比2先出）
+	ELEMType pop3[]   = {3, 2, 5, 4, 1};	//合法序列
+	int n = 5;
+
+	printf("入栈序列: ");
+	printArray(pushed, n);
+	printf("\n\n");
+
+	printf("测试序列 1: ");
+	printArray(pop1, n);
+	printf(" -> %s\n", isValidPopSeq(pushed, pop1, n) == TRUE ? "合法（可以得到）" : "非法（无法得到）");
+
+	printf("测试序列 2: ");
+	printArray(pop2, n);
+	printf(" -> %s\n", isValidPopSeq(pushed, pop2, n) == TRUE ? "合法（可以得到）" : "非法（无法得到）");
+
+	printf("测试序列 3: ");
+	printArray(pop3, n);
+	printf(" -> %s\n", isValidPopSeq(pushed, pop3, n) == TRUE ? "合法（可以得到）" : "非法（无法得到）");
 
 	return 0;
 }
