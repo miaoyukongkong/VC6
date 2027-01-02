@@ -104,7 +104,7 @@ int isValidPopSeq(ELEMType pushed[],ELEMType popped[],int n){
 		if(push(&s,pushed[i])==FALSE){
 			return FALSE;
 		}
-		//2.只要栈肥非空，且栈顶元素等于当前期望的出栈元素，就连续出栈
+		//2.只要栈非空，且栈顶元素等于当前期望的出栈元素，就连续出栈
 		while(isEmpty(&s)==FALSE){
 			gettop(&s,&topVal);
 			if(topVal==popped[j]){
